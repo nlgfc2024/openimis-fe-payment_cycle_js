@@ -51,6 +51,7 @@ function PaymentCycleSearcher({
   }];
 
   const headers = () => [
+    'paymentCycle.name',
     'paymentCycle.code',
     'paymentCycle.startDate',
     'paymentCycle.endDate',
@@ -58,6 +59,8 @@ function PaymentCycleSearcher({
     'emptyLabel',
   ];
   const sorts = () => [
+    ['name', true],
+    ['code', true],
     ['startDate', true],
     ['endDate', true],
   ];
@@ -70,6 +73,7 @@ function PaymentCycleSearcher({
   );
 
   const itemFormatters = () => [
+    (paymentCycle) => paymentCycle?.name,
     (paymentCycle) => paymentCycle?.code,
     (paymentCycle) => (
       <PublishedComponent
