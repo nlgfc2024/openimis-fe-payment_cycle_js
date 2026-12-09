@@ -13,6 +13,7 @@ import {
   withModulesManager,
 } from '@openimis/fe-core';
 import PaymentCycleStatusPicker from '../pickers/PaymentCycleStatusPicker';
+import { isEndDateBeforeStartDate } from '../utils/dates';
 
 const styles = (theme) => ({
   tableTitle: theme.table.title,
@@ -96,8 +97,14 @@ class PaymentCycleHeadPanel extends FormPanel {
               readOnly={readOnly}
               module="paymentCycle"
               label="PaymentCycleHeadPanel.label.endDate"
+              minDate={paymentCycle?.startDate}
               onChange={(v) => this.updateAttribute('endDate', v)}
             />
+            {isEndDateBeforeStartDate(paymentCycle) && (
+              <Typography variant="caption" color="error">
+                <FormattedMessage module="paymentCycle" id="PaymentCycleHeadPanel.endDateBeforeStartDate" />
+              </Typography>
+            )}
           </Grid>
           <Grid item xs={3} className={classes.item}>
             <PaymentCycleStatusPicker

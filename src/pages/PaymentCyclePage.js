@@ -20,6 +20,7 @@ import {
 } from '../actions';
 import PaymentCycleTab from '../components/PaymentCycleTab';
 import { ACTION_TYPE } from '../reducer';
+import { isEndDateBeforeStartDate } from '../utils/dates';
 
 const useStyles = makeStyles((theme) => ({
   page: theme.page,
@@ -140,7 +141,9 @@ function PaymentCyclePage({ paymentCycleUuid }) {
 
   const doesPaymentPlanChange = () => !_.isEqual(paymentCycle, editedPaymentCycle);
 
-  const canSave = () => !isMandatoryFieldsEmpty() && doesPaymentPlanChange();
+  const canSave = () => !isMandatoryFieldsEmpty()
+    && !isEndDateBeforeStartDate(editedPaymentCycle)
+    && doesPaymentPlanChange();
 
   return (
     <div className={classes.page}>
