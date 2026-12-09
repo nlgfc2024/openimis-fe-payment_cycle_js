@@ -9,6 +9,7 @@ import { ACTION_TYPE, MUTATION_SERVICE } from './reducer';
 const PAYMENT_CYCLE_FULL_PROJECTION = () => [
   'id',
   'code',
+  'name',
   'startDate',
   'endDate',
   'status',
@@ -39,6 +40,7 @@ function formatPaymentCycleGQL(paymentCycle) {
   return `
     ${paymentCycle?.id ? `id: "${paymentCycle.id}"` : ''}
     ${paymentCycle?.code ? `code: "${formatGQLString(paymentCycle.code)}"` : ''}
+    ${paymentCycle?.name ? `name: "${formatGQLString(paymentCycle.name.trim())}"` : ''}
     ${paymentCycle?.startDate ? `startDate: "${formatGQLString(paymentCycle.startDate)}"` : ''}
     ${paymentCycle?.endDate ? `endDate: "${formatGQLString(paymentCycle.endDate)}"` : ''}
     ${paymentCycle?.status ? `status: ${formatGQLString(paymentCycle.status)}` : ''}`;
@@ -129,6 +131,34 @@ export function codeSetValid() {
 export function codeValidationClear() {
   return (dispatch) => {
     dispatch({ type: CLEAR(ACTION_TYPE.PAYMENT_CYCLE_CODE_VALIDATION_FIELDS) });
+  };
+}
+
+export function nameValidationCheck(mm, variables) {
+  return graphqlWithVariables(
+    `
+    query ($paymentCycleName: String!) {
+      paymentCycleNameValidity(name: $paymentCycleName) {
+        isValid
+        errorCode
+        errorMessage
+      }
+    }
+    `,
+    variables,
+    ACTION_TYPE.PAYMENT_CYCLE_NAME_VALIDATION_FIELDS,
+  );
+}
+
+export function nameSetValid() {
+  return (dispatch) => {
+    dispatch({ type: VALID(ACTION_TYPE.PAYMENT_CYCLE_NAME_VALIDATION_FIELDS) });
+  };
+}
+
+export function nameValidationClear() {
+  return (dispatch) => {
+    dispatch({ type: CLEAR(ACTION_TYPE.PAYMENT_CYCLE_NAME_VALIDATION_FIELDS) });
   };
 }
 

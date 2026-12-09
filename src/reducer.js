@@ -24,6 +24,7 @@ export const ACTION_TYPE = {
   UPDATE_PAYMENT_CYCLE: 'PAYMENT_CYCLE_UPDATE_PAYMENT_CYCLE',
   GET_PAYMENT_CYCLE_BILLS: 'PAYMENT_CYCLE_PAYMENT_CYCLE_BILLS',
   PAYMENT_CYCLE_CODE_VALIDATION_FIELDS: 'PAYMENT_CYCLE_CODE_VALIDATION_FIELDS',
+  PAYMENT_CYCLE_NAME_VALIDATION_FIELDS: 'PAYMENT_CYCLE_NAME_VALIDATION_FIELDS',
   GET_DEDUPLICATION_BENEFIT_SUMMARY: 'PAYMENT_CYCLE_DEDUPLICATION_BENEFIT_SUMMARY',
   FETCH_GLOBAL_SCHEMA: 'PAYMENT_CYCLE_GLOBAL_SCHEMA',
   CREATE_PAYMENT_DEDUPLICATION_TASKS: 'PAYMENT_CYCLE_PAYMENT_DEDUPLICATION_TASKS',
@@ -228,6 +229,70 @@ function reducer(
         validationFields: {
           ...state.validationFields,
           paymentCycleCode: {
+            isValidating: false,
+            isValid: true,
+            validationErrorMessage: null,
+            validationError: null,
+          },
+        },
+      };
+    case REQUEST(ACTION_TYPE.PAYMENT_CYCLE_NAME_VALIDATION_FIELDS):
+      return {
+        ...state,
+        validationFields: {
+          ...state.validationFields,
+          paymentCycleName: {
+            isValidating: true,
+            isValid: false,
+            validationErrorMessage: null,
+            validationError: null,
+          },
+        },
+      };
+    case SUCCESS(ACTION_TYPE.PAYMENT_CYCLE_NAME_VALIDATION_FIELDS):
+      return {
+        ...state,
+        validationFields: {
+          ...state.validationFields,
+          paymentCycleName: {
+            isValidating: false,
+            isValid: action.payload?.data.paymentCycleNameValidity.isValid,
+            validationErrorMessage: action.payload?.data.paymentCycleNameValidity.errorMessage,
+            validationError: formatGraphQLError(action.payload),
+          },
+        },
+      };
+    case ERROR(ACTION_TYPE.PAYMENT_CYCLE_NAME_VALIDATION_FIELDS):
+      return {
+        ...state,
+        validationFields: {
+          ...state.validationFields,
+          paymentCycleName: {
+            isValidating: false,
+            isValid: false,
+            validationError: formatServerError(action.payload),
+          },
+        },
+      };
+    case CLEAR(ACTION_TYPE.PAYMENT_CYCLE_NAME_VALIDATION_FIELDS):
+      return {
+        ...state,
+        validationFields: {
+          ...state.validationFields,
+          paymentCycleName: {
+            isValidating: false,
+            isValid: false,
+            validationErrorMessage: null,
+            validationError: null,
+          },
+        },
+      };
+    case VALID(ACTION_TYPE.PAYMENT_CYCLE_NAME_VALIDATION_FIELDS):
+      return {
+        ...state,
+        validationFields: {
+          ...state.validationFields,
+          paymentCycleName: {
             isValidating: false,
             isValid: true,
             validationErrorMessage: null,
