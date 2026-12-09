@@ -41,6 +41,14 @@ function PaymentCycleFilter({
       <Grid item xs={2} className={classes.item}>
         <TextInput
           module="paymentCycle"
+          label="label.name"
+          value={filterTextFieldValue('name')}
+          onChange={onChangeStringFilter('name', CONTAINS_LOOKUP)}
+        />
+      </Grid>
+      <Grid item xs={2} className={classes.item}>
+        <TextInput
+          module="paymentCycle"
           label="label.code"
           value={filterTextFieldValue('code')}
           onChange={onChangeStringFilter('code', CONTAINS_LOOKUP)}
