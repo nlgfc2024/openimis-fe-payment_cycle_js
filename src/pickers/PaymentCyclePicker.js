@@ -6,6 +6,12 @@ import {
 } from '@openimis/fe-core';
 import { PAYMENT_CYCLE_STATUS, PAYMENT_CYCLES_QUANTITY_LIMIT } from '../constants';
 
+// Cycles created before names existed were backfilled with their code.
+export const paymentCycleLabel = (paymentCycle) => paymentCycle?.name || paymentCycle?.code || '';
+
+// Payment plan validity dates arrive as date-times; the filter takes a date.
+const toDate = (value) => String(value).slice(0, 10);
+
 function PaymentCyclePicker(props) {
   const {
     multiple,
@@ -20,6 +26,10 @@ function PaymentCyclePicker(props) {
     onChange,
     filter,
     filterSelectedOptions,
+    // Optional window, e.g. a payment plan's validity: only cycles that start on or
+    // after startDateFrom and end on or before endDateTo are offered.
+    startDateFrom,
+    endDateTo,
   } = props;
 
   const modulesManager = useModulesManager();
@@ -30,13 +40,18 @@ function PaymentCyclePicker(props) {
   const { isLoading, data, error } = useGraphqlQuery(
     `
     query PaymentCyclePicker(
-    $search: String, $first: Int, $isDeleted: Boolean, $status: PaymentCycleStatus
+    $search: String, $first: Int, $isDeleted: Boolean, $status: PaymentCycleStatus,
+    $startDate_Gte: Date, $endDate_Lte: Date
     ) {
-      paymentCycle(search: $search, first: $first, isDeleted: $isDeleted, status: $status) {
+      paymentCycle(
+        search: $search, first: $first, isDeleted: $isDeleted, status: $status,
+        startDate_Gte: $startDate_Gte, endDate_Lte: $endDate_Lte
+      ) {
         edges {
           node {
             id
             code
+            name
             startDate
             endDate
           }
@@ -59,13 +74,18 @@ function PaymentCyclePicker(props) {
       options={paymentCycles ?? []}
       isLoading={isLoading}
       value={value}
-      getOptionLabel={(option) => `${option.code} ${option.startDate} ${option.endDate}`}
-      onChange={(value) => onChange(value, value ? `${value.code} ${value.startDate} ${value.endDate}` : null)}
+      getOptionLabel={paymentCycleLabel}
+      onChange={(value) => onChange(value, value ? paymentCycleLabel(value) : null)}
       setCurrentString={setCurrentString}
       filterOptions={filter}
       filterSelectedOptions={filterSelectedOptions}
       onInputChange={(search) => setFilters({
-        first: PAYMENT_CYCLES_QUANTITY_LIMIT, search, isDeleted: false, status: PAYMENT_CYCLE_STATUS.ACTIVE,
+        first: PAYMENT_CYCLES_QUANTITY_LIMIT,
+        search,
+        isDeleted: false,
+        status: PAYMENT_CYCLE_STATUS.ACTIVE,
+        ...(startDateFrom && { startDate_Gte: toDate(startDateFrom) }),
+        ...(endDateTo && { endDate_Lte: toDate(endDateTo) }),
       })}
       renderInput={(inputProps) => (
         <Tooltip
