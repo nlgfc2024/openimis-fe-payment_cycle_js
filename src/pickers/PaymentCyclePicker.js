@@ -6,8 +6,14 @@ import {
 } from '@openimis/fe-core';
 import { PAYMENT_CYCLE_STATUS, PAYMENT_CYCLES_QUANTITY_LIMIT } from '../constants';
 
-// Cycles created before names existed were backfilled with their code.
-export const paymentCycleLabel = (paymentCycle) => paymentCycle?.name || paymentCycle?.code || '';
+// Cycles created before names existed were backfilled with their code, so the
+// dates stay in the label to tell cycles apart.
+export const paymentCycleLabel = (paymentCycle) => {
+  const name = paymentCycle?.name || paymentCycle?.code || '';
+  return paymentCycle?.startDate && paymentCycle?.endDate
+    ? `${name} (${paymentCycle.startDate} – ${paymentCycle.endDate})`
+    : name;
+};
 
 // Payment plan validity dates arrive as date-times; the filter takes a date.
 const toDate = (value) => String(value).slice(0, 10);
