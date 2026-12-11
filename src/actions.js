@@ -137,8 +137,8 @@ export function codeValidationClear() {
 export function nameValidationCheck(mm, variables) {
   return graphqlWithVariables(
     `
-    query ($paymentCycleName: String!) {
-      paymentCycleNameValidity(name: $paymentCycleName) {
+    query ($paymentCycleName: String!, $paymentCycleUuid: String) {
+      paymentCycleNameValidity(name: $paymentCycleName, uuid: $paymentCycleUuid) {
         isValid
         errorCode
         errorMessage
