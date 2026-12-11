@@ -146,7 +146,7 @@ function PaymentCyclePage({ paymentCycleUuid }) {
   const doesPaymentPlanChange = () => !_.isEqual(paymentCycle, editedPaymentCycle);
 
   const canSave = () => !isMandatoryFieldsEmpty()
-    && (paymentCycleUuid || isNameValid)
+    && isNameValid
     && !isEndDateBeforeStartDate(editedPaymentCycle)
     && doesPaymentPlanChange();
 

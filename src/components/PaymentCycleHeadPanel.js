@@ -46,10 +46,10 @@ const renderHeadPanelTitle = (classes) => (
   </Grid>
 );
 
-class PaymentCycleHeadPanel extends FormPanel {
-  // Names are fixed once a cycle exists, so only a new cycle's name is checked.
-  shouldValidateName = (name) => !this.props.edited?.id && !!name?.trim();
+// An existing cycle can be renamed; its own name is excluded from the check.
+const shouldValidateName = (name) => !!name?.trim();
 
+class PaymentCycleHeadPanel extends FormPanel {
   render() {
     const {
       edited,
@@ -91,7 +91,8 @@ class PaymentCycleHeadPanel extends FormPanel {
             <ValidatedTextInput
               itemQueryIdentifier="paymentCycleName"
               codeTakenLabel="PaymentCycleHeadPanel.nameTaken"
-              shouldValidate={this.shouldValidateName}
+              shouldValidate={shouldValidateName}
+              additionalQueryArgs={paymentCycle?.id ? { paymentCycleUuid: paymentCycle.id } : null}
               isValid={isNameValid}
               isValidating={isNameValidating}
               validationError={nameValidationError}
